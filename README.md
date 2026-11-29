@@ -35,14 +35,15 @@ A syllabus coverage tracker with a React frontend, Express REST API, and MongoDB
 
 For MongoDB Atlas, use the connection string as `MONGODB_URI`; ensure the database user's permissions and Atlas network access allow the connection.
 
-## Deploy frontend and backend separately
+## Deploy to Vercel and Render
 
-The two deployable apps are in `frontend/` and `backend/`:
+The frontend and API deploy separately because Vercel serves the React site while the Express API connects to MongoDB. `frontend/vercel.json` keeps React Router routes working on refresh, and the root `render.yaml` describes a Render web service for the API.
 
-- **Backend service:** set the service root to `backend`, install with `npm install`, and start with `npm start`. Configure `MONGODB_URI`, unique long `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` values, `CLIENT_URL` with the deployed frontend origin, and `COOKIE_SECURE=true`. The API listens on the host-provided `PORT` and exposes `/api/health`.
-- **Frontend static site:** set the site root to `frontend`, build with `npm run build`, and publish `dist`. Set `VITE_API_URL` to the deployed backend URL plus `/api` (for example, `https://your-api.example.com/api`) before building.
+1. In Render, create a **Blueprint** from this GitHub repository and set the requested secrets: `MONGODB_URI`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `CLIENT_URL`. Use new, long JWT secrets. `CLIENT_URL` is the exact Vercel site origin, for example `https://your-project.vercel.app`. The Render service uses `backend/`, `npm ci`, `npm start`, and `/api/health`.
+2. In Vercel, import the same repository as a separate project and set its **Root Directory** to `frontend`. Use the Vite build (`npm run build`) and output directory `dist`. Add `VITE_API_URL` with the Render service URL plus `/api`, for example `https://syllabustrack-api.onrender.com/api`.
+3. Deploy both and make sure Render's `CLIENT_URL` matches the final Vercel URL exactly. If that URL changes, update `CLIENT_URL` and redeploy the API.
 
-Both sites must use HTTPS in production. The refresh cookie uses `SameSite=None; Secure` in secure mode so browsers can send it between separately hosted frontend and backend origins. Add only the deployed frontend origin to `CLIENT_URL`. The database connection string and JWT secrets belong only in the backend host's environment settings; never put them in the frontend or commit `.env` files.
+Both sites must use HTTPS in production. The Render Blueprint sets `COOKIE_SECURE=true`, which enables the cross-site secure refresh cookie needed when the sites have different origins. Set the Atlas network access list to allow the API host to reach MongoDB. Keep the database URL and JWT secrets only in Render environment settings; never put them in Vercel or commit `.env` files. Render's free service may sleep while idle, causing the first API request after a quiet period to take longer.
 
 ## Roles and workflow
 
