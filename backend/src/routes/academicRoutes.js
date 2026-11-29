@@ -1,0 +1,26 @@
+import { Router } from 'express';
+import { allowRoles, protect } from '../middleware/auth.js';
+import { assignRole, assignTeacher, createSubject, createTopic, deleteSubject, deleteTopic, listSubjects, listTopics, listUsers, report, setCoverage, setProgress, updateTopic } from '../controllers/subjectController.js';
+import { addResource, deleteResource, listResources, searchOpenBooks } from '../controllers/resourceController.js';
+
+const router = Router();
+router.use(protect);
+router.get('/subjects', listSubjects);
+router.post('/subjects', allowRoles('hod'), createSubject);
+router.delete('/subjects/:id', allowRoles('hod'), deleteSubject);
+router.patch('/subjects/:id/teachers', allowRoles('hod'), assignTeacher);
+router.get('/subjects/:subjectId/topics', listTopics);
+router.get('/library/search', searchOpenBooks);
+router.get('/subjects/:subjectId/resources', listResources);
+router.post('/subjects/:subjectId/resources', addResource);
+router.delete('/resources/:id', deleteResource);
+router.post('/topics', allowRoles('teacher', 'hod'), createTopic);
+router.patch('/topics/:id', allowRoles('teacher', 'hod'), updateTopic);
+router.delete('/topics/:id', allowRoles('teacher', 'hod'), deleteTopic);
+router.patch('/topics/:topicId/progress', allowRoles('student'), setProgress);
+router.patch('/topics/:topicId/coverage', allowRoles('teacher'), setCoverage);
+router.get('/reports', report);
+router.get('/reports/:subjectId', report);
+router.patch('/users/:userId/role', allowRoles('hod'), assignRole);
+router.get('/users', allowRoles('hod'), listUsers);
+export default router;
