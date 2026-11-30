@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: syllabustrack-api
+    name: webd_capstone
     runtime: node
     plan: free
     rootDir: backend
@@ -19,4 +19,4 @@ services:
       - key: JWT_REFRESH_SECRET
         sync: false
       - key: CLIENT_URL
-        sync: false
+        value: https://frontend-blond-seven-70.vercel.app
